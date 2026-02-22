@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DoorNotice - Link Alexa</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: #0b1220; color: #e5e7eb; margin: 0; padding: 24px; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .box { max-width: 420px; width: 100%; }
+    h2 { margin: 8px 0 4px; }
+    .sub { opacity: .8; margin-bottom: 16px; }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 6px; }
+    input[type="email"], input[type="password"] { padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #e5e7eb; font-size: 16px; }
+    button[type="submit"] { padding: 12px; border-radius: 10px; border: 0; background: #2563eb; color: white; font-weight: 700; font-size: 16px; cursor: pointer; }
+    .err { margin: 12px 0; padding: 10px; border: 1px solid #ff6b6b; background: #2b1b1b; color: #ffd3d3; border-radius: 8px; }
+    .loading { opacity: .7; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Link DoorNotice</h2>
+    <div class="sub">Sign in to connect your Alexa skill.</div>
+    <div id="err" class="err" style="display:none;"></div>
+    <form id="f" method="post" action="https://pbajlkwdjvooxpnfdxrw.supabase.co/functions/v1/alexa-oauth">
+      <input type="hidden" name="redirect_uri" id="redirect_uri" />
+      <input type="hidden" name="state" id="state" />
+      <input type="hidden" name="client_id" id="client_id" />
+      <input type="hidden" name="response_type" id="response_type" />
+      <label><span>Email</span><input name="email" type="email" required /></label>
+      <label><span>Password</span><input name="password" type="password" required /></label>
+      <button type="submit">Link Account</button>
+    </form>
+  </div>
+  <script>
+    (function() {
+      var q = window.location.search;
+      if (!q || q.length < 2) {
+        document.getElementById('err').textContent = 'Missing parameters. Open this page from the Alexa app (Account Linking).';
+        document.getElementById('err').style.display = 'block';
+        return;
+      }
+      var params = new URLSearchParams(q);
+      var redirect_uri = params.get('redirect_uri');
+      var state = params.get('state');
+      if (!redirect_uri || !state) {
+        document.getElementById('err').textContent = 'Missing redirect_uri or state. Open from the Alexa app.';
+        document.getElementById('err').style.display = 'block';
+        return;
+      }
+      document.getElementById('redirect_uri').value = redirect_uri;
+      document.getElementById('state').value = state;
+      document.getElementById('client_id').value = params.get('client_id') || '';
+      document.getElementById('response_type').value = params.get('response_type') || 'code';
+    })();
+  </script>
+</body>
+</html>
